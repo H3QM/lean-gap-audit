@@ -1,10 +1,11 @@
 # lean-gap-audit
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25867698.svg)](https://doi.org/10.5281/zenodo.25867698)
+[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25867698.svg)](https://doi.org/10.5281/zenodo.25867698)
+[![Paper DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25869447.svg)](https://doi.org/10.5281/zenodo.25869447)
 
 Read-only statement-gap, axiom hygiene, and retraction integrity auditing for Lean 4 repositories.
 
-**Status**: `v1.0.0` (zero-dependency Python `>= 3.9` engine, Draft 2020-12 JSON Schema validator, built-in regression fixtures, and CLI).
+**Status**: `v1.0.1` (zero-dependency Python `>= 3.9` engine, Draft 2020-12 JSON Schema validator, built-in regression fixtures, and CLI).
 
 ## 30-Second Overview
 
@@ -60,5 +61,6 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 ## Tool Paper & Citation
 
 - Tool paper PDF: [`paper/lean_gap_audit_tool_paper.pdf`](paper/lean_gap_audit_tool_paper.pdf)
+- Paper Zenodo DOI: `10.5281/zenodo.25869447` (<https://doi.org/10.5281/zenodo.25869447>)
 - Archival software DOI: `10.5281/zenodo.25867698` (<https://doi.org/10.5281/zenodo.25867698>)
 - Citation metadata: [`CITATION.cff`](CITATION.cff) (Cosmo Chou, H3QM Lab, `v1.0.1`)

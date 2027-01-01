@@ -20,3 +20,15 @@ keywords:
   - "statement gap"
   - "axiom hygiene"
   - "retraction integrity"
+preferred-citation:
+  type: article
+  title: "Auditing the Coverage Cliff: A Zero-Dependency Ledger for Statement Gaps, Axiom Hygiene, and Retraction Integrity in Large-Scale AI-Generated Lean 4 Corpora"
+  authors:
+    - family-names: "Chou"
+      given-names: "Cosmo"
+      affiliation: "H3QM Lab"
+      email: "cosmo@h3qm.org"
+      orcid: "https://orcid.org/0009-0006-5048-1406"
+  year: 2027
+  doi: 10.5281/zenodo.25869447
+  url: "https://doi.org/10.5281/zenodo.25869447"
