@@ -42,13 +42,13 @@
 \author{Cosmo Chou \\
 \small H3QM Lab \quad Email: \texttt{cosmo@h3qm.org} \quad ORCID: \texttt{0009-0006-5048-1406}}
 
-\date{\small Tool Version: \texttt{lean-gap-audit v1.0.0} (commit \texttt{effcb48}) \quad Artifact DOI: \texttt{\ToolDOI}}
+\date{\small Tool Version: \texttt{lean-gap-audit v1.0.1} (commit \texttt{182c454}) \quad Artifact DOI: \texttt{\ToolDOI}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Large-scale AI-assisted mathematical releases now publish hundreds of informal manuscripts alongside partial Lean~4 formalizations. While kernel checkers and challenge judges such as \texttt{leanprover/comparator} verify individual declarations with high assurance, they do not expose repository-wide coverage cliffs, narrowed formal premises, transitive trust-boundary taint, or cross-manuscript retraction chains. We present \texttt{lean-gap-audit} (\texttt{v1.0.0}), a zero-dependency Python~3.9+ auditing ledger emitting deterministic JSON Schema Draft~2020-12 reports across five objective metrics: formalization coverage, discrete statement-gap flags, 14-construct axiom hygiene with static import-graph taint propagation and optional \texttt{\#print axioms} log cross-checking, retraction dependency integrity, and unbiased non-vacuity evidence (\texttt{not\_declared} default). We evaluate the tool on three targets: a read-only snapshot of \texttt{openai/math} (\texttt{a2bbc6fd}, 764 \texttt{.lean} files, 2,707 theorems scanned in 3.079\,s with 6 docstring/comment false positives eliminated and 0 false negatives, documenting the 11/39 coverage cliff in Family~389), the standalone pure-mathematics ledger \texttt{ExactDiscreteCert v1.1.0} (113 theorems, 0 findings, \texttt{LOW} risk), and adversarial lexer fixtures. We explicitly scope four non-goals: no kernel replay, no informal prose adjudication, no LLM scoring, and no domain-theory bindings.
+\noindent Large-scale AI-assisted mathematical releases now publish hundreds of informal manuscripts alongside partial Lean~4 formalizations. While kernel checkers and challenge judges such as \texttt{leanprover/comparator} verify individual declarations with high assurance, they do not expose repository-wide coverage cliffs, narrowed formal premises, transitive trust-boundary taint, or cross-manuscript retraction chains. We present \texttt{lean-gap-audit} (\texttt{v1.0.1}), a zero-dependency Python~3.9+ auditing ledger emitting deterministic JSON Schema Draft~2020-12 reports across five objective metrics: formalization coverage, discrete statement-gap flags, 14-construct axiom hygiene with static import-graph taint propagation and optional \texttt{\#print axioms} log cross-checking, retraction dependency integrity, and unbiased non-vacuity evidence (\texttt{not\_declared} default). We evaluate the tool on three targets: a read-only snapshot of \texttt{openai/math} (\texttt{a2bbc6fd}, 764 \texttt{.lean} files, 2,707 theorems scanned in 3.079\,s with 6 docstring/comment false positives eliminated and 0 false negatives, documenting the 11/39 coverage cliff in Family~389), the standalone pure-mathematics ledger \texttt{ExactDiscreteCert v1.1.0} (113 theorems, 0 findings, \texttt{LOW} risk), and adversarial lexer fixtures. We explicitly scope four non-goals: no kernel replay, no informal prose adjudication, no LLM scoring, and no domain-theory bindings.
 \end{abstract}
 
 \section{Problem: The Coverage Cliff and Statement-Gap in Large AI-Math Releases}
@@ -64,7 +64,7 @@ Even when individual formal proofs are checked by independent Lean~4 kernels, mu
     \item \textbf{Cross-manuscript retraction cascades}: On 2026-10-07, \texttt{openai/math} recorded in \texttt{history.md} that a sign error in \emph{Algebraicity of Weil classes on split abelian eightfolds} invalidated a stabilization-trace cancellation argument and withdrew 3 manuscripts (\emph{Algebraicity of Weil classes on split abelian eightfolds}, \emph{Algebraicity of Kuga-Satake Correspondences for K3 Surfaces}, and \emph{The rational Hodge conjecture for products of K3 surfaces}), triggering 14 companion revisions and 13 downstream citation updates~\cite{openaimath2026}.
 \end{enumerate}
 
-Existing challenge judges---most notably \texttt{leanprover/comparator}~\cite{comparator2025}---provide strong kernel-level guarantees that a submitted solution proves the exact declaration signature specified in a challenge file. However, \texttt{comparator} operates strictly on already-written individual challenge/solution pairs. Evaluating an entire multi-paper release therefore requires an orthogonal, deterministic, repository-level audit ledger. We build and evaluate \texttt{lean-gap-audit v1.0.0} to fill this exact layer without duplicating kernel verification.
+Existing challenge judges---most notably \texttt{leanprover/comparator}~\cite{comparator2025}---provide strong kernel-level guarantees that a submitted solution proves the exact declaration signature specified in a challenge file. However, \texttt{comparator} operates strictly on already-written individual challenge/solution pairs. Evaluating an entire multi-paper release therefore requires an orthogonal, deterministic, repository-level audit ledger. We build and evaluate \texttt{lean-gap-audit v1.0.1} to fill this exact layer without duplicating kernel verification.
 
 \section{Five-Metric Audit Model (Formal Definitions)}
 \label{sec:model}
@@ -185,7 +185,7 @@ Crucially, \texttt{ExactDiscreteCert v1.1.0}~\cite{chou2026exactdiscretecert} is
 \section{Zero-Dependency Implementation, Lexer Soundness, and Optional Kernel Log Hook}
 \label{sec:impl}
 
-To maximize long-term reproducibility and offline CI deployability, \texttt{lean-gap-audit v1.0.0} is implemented in pure Python~3.9+ using only the standard library (\texttt{dependencies = []}) and strict 7-bit ASCII encoding across all code, schemas, and tests.
+To maximize long-term reproducibility and offline CI deployability, \texttt{lean-gap-audit v1.0.1} is implemented in pure Python~3.9+ using only the standard library (\texttt{dependencies = []}) and strict 7-bit ASCII encoding across all code, schemas, and tests.
 
 \paragraph{State-Machine Lexer Soundness (\texttt{lexer.py}).}
 A naive line-by-line regular-expression scan over Lean~4 files suffers from both false positives (English prose inside comments and docstrings) and false negatives (multi-line constructs or tokens embedded inside interpolated strings). The \texttt{mask\_lean\_source} scanner implements a single-pass deterministic state machine preserving exact line numbers and character offsets by replacing masked spans with spaces:
@@ -202,7 +202,7 @@ Every invocation emits JSON validated against a frozen JSON Schema Draft~2020-12
 \section{Empirical Case Studies and Adversarial Negative Controls}
 \label{sec:eval}
 
-All quantitative values in Tables~\ref{tab:cross_corpus}--\ref{tab:openai_families} are generated deterministically by \texttt{reproduce\_tables.py} directly from the pinned \texttt{openai/math} JSON snapshot reports and live read-only runs of \texttt{lean-gap-audit v1.0.0} (whose unit test suite passes \texttt{38/38 OK} in \texttt{0.032\,s}).
+All quantitative values in Tables~\ref{tab:cross_corpus}--\ref{tab:openai_families} are generated deterministically by \texttt{reproduce\_tables.py} directly from the pinned \texttt{openai/math} JSON snapshot reports and live read-only runs of \texttt{lean-gap-audit v1.0.1} (whose unit test suite passes \texttt{38/38 OK} in \texttt{0.032\,s}).
 
 \TableCrossCorpus
 
@@ -243,10 +243,10 @@ We explicitly address five methodological threats anticipated in logic and forma
 \section{Conclusion and Artifact Availability}
 \label{sec:conclusion}
 
-As AI-assisted mathematical corpora scale into hundreds of manuscripts and thousands of formal declarations, kernel soundness for individual theorems is necessary but insufficient for corpus-level transparency. \texttt{lean-gap-audit v1.0.0} provides a fast, zero-dependency, schema-validated ledger that complements \texttt{leanprover/comparator} and independent Lean~4 kernels by making coverage cliffs, premise-narrowing flags, transitive hygiene taint, and retraction chains auditable in seconds.
+As AI-assisted mathematical corpora scale into hundreds of manuscripts and thousands of formal declarations, kernel soundness for individual theorems is necessary but insufficient for corpus-level transparency. \texttt{lean-gap-audit v1.0.1} provides a fast, zero-dependency, schema-validated ledger that complements \texttt{leanprover/comparator} and independent Lean~4 kernels by making coverage cliffs, premise-narrowing flags, transitive hygiene taint, and retraction chains auditable in seconds.
 
 \paragraph{Artifact Availability and One-Command Reproduction.}
-The source code, JSON Schema Draft~2020-12 contract, 38-test regression suite, and pinned \texttt{openai/math} (\texttt{a2bbc6fd}) audit reports are released under the MIT License at \url{https://github.com/H3QM/lean-gap-audit} (tag \texttt{v1.0.0}, commit \texttt{effcb48}; archival DOI: \texttt{\ToolDOI}). All quantitative tables in this paper can be regenerated deterministically from \texttt{paper/} via:
+The source code, JSON Schema Draft~2020-12 contract, 38-test regression suite, and pinned \texttt{openai/math} (\texttt{a2bbc6fd}) audit reports are released under the MIT License at \url{https://github.com/H3QM/lean-gap-audit} (tag \texttt{v1.0.1}, commit \texttt{182c454}; engine code identical to \texttt{v1.0.0} (\texttt{effcb48}); \texttt{v1.0.1} aligns \texttt{CITATION.cff} for archival DOI \texttt{\ToolDOI}). All quantitative tables in this paper can be regenerated deterministically from \texttt{paper/} via:
 \begin{quote}\small
 \texttt{python3 reproduce\_tables.py --edc-repo <path-to-ExactDiscreteCert\_v1\_1\_0>}
 \end{quote}

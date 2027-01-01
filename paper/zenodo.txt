@@ -31,7 +31,7 @@ Related Works:
     Scheme: DOI
     Relation: IsSupplementedBy (alternatively Cites)
     Resource Type: Software
-    Title: lean-gap-audit (v1.0.1, MIT License, https://github.com/H3QM/lean-gap-audit)
+    Title: lean-gap-audit (v1.0.1, commit 182c454, MIT License, https://github.com/H3QM/lean-gap-audit)
   - Identifier: 10.5281/zenodo.25863096
     Scheme: DOI
     Relation: Cites
