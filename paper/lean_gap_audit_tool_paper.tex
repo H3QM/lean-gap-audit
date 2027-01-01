@@ -1,0 +1,266 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!65!black,
+    citecolor=blue!65!black,
+    urlcolor=blue!65!black
+}
+
+\definecolor{LayerOne}{RGB}{232,240,254}
+\definecolor{LayerTwo}{RGB}{230,244,234}
+\definecolor{LayerThree}{RGB}{254,247,224}
+\definecolor{BorderBlue}{RGB}{32,74,135}
+\definecolor{BorderGreen}{RGB}{30,113,69}
+\definecolor{BorderAmber}{RGB}{168,107,0}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\renewcommand{\qedsymbol}{$\square$}
+
+\newcommand{\ToolDOI}{10.5281/zenodo.25867698}
+
+\input{generated_tables}
+
+\title{\Large\bfseries Auditing the Coverage Cliff: A Zero-Dependency Ledger for Statement Gaps, Axiom Hygiene, and Retraction Integrity in Large-Scale AI-Generated Lean~4 Corpora}
+
+\author{Cosmo Chou \\
+\small H3QM Lab \quad Email: \texttt{cosmo@h3qm.org} \quad ORCID: \texttt{0009-0006-5048-1406}}
+
+\date{\small Tool Version: \texttt{lean-gap-audit v1.0.0} (commit \texttt{effcb48}) \quad Artifact DOI: \texttt{\ToolDOI}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Large-scale AI-assisted mathematical releases now publish hundreds of informal manuscripts alongside partial Lean~4 formalizations. While kernel checkers and challenge judges such as \texttt{leanprover/comparator} verify individual declarations with high assurance, they do not expose repository-wide coverage cliffs, narrowed formal premises, transitive trust-boundary taint, or cross-manuscript retraction chains. We present \texttt{lean-gap-audit} (\texttt{v1.0.0}), a zero-dependency Python~3.9+ auditing ledger emitting deterministic JSON Schema Draft~2020-12 reports across five objective metrics: formalization coverage, discrete statement-gap flags, 14-construct axiom hygiene with static import-graph taint propagation and optional \texttt{\#print axioms} log cross-checking, retraction dependency integrity, and unbiased non-vacuity evidence (\texttt{not\_declared} default). We evaluate the tool on three targets: a read-only snapshot of \texttt{openai/math} (\texttt{a2bbc6fd}, 764 \texttt{.lean} files, 2,707 theorems scanned in 3.079\,s with 6 docstring/comment false positives eliminated and 0 false negatives, documenting the 11/39 coverage cliff in Family~389), the standalone pure-mathematics ledger \texttt{ExactDiscreteCert v1.1.0} (113 theorems, 0 findings, \texttt{LOW} risk), and adversarial lexer fixtures. We explicitly scope four non-goals: no kernel replay, no informal prose adjudication, no LLM scoring, and no domain-theory bindings.
+\end{abstract}
+
+\section{Problem: The Coverage Cliff and Statement-Gap in Large AI-Math Releases}
+\label{sec:problem}
+
+Automated theorem proving and agentic mathematical writing have reached a scale where a single public repository can bundle hundreds of long-form manuscripts with hundreds of machine-checked Lean~4~\cite{moura2021lean4} files. A prominent contemporary example is the \texttt{openai/math} corpus~\cite{openaimath2026} (pinned in our read-only audit at commit \texttt{a2bbc6fd}, Apache-2.0, Lean toolchain \texttt{v4.34.1}), whose catalog lists 821 manuscripts across 386 result families. Its maintainers explicitly and responsibly frame the collection as \emph{``raw research data, rather than polished academic papers''}~\cite{openaimath2026}.
+
+Even when individual formal proofs are checked by independent Lean~4 kernels, multi-hundred-paper corpora exhibit four structural failure modes that per-file type-checkers are not designed to measure:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Repository-wide coverage cliffs}: On 2026-12-31, \texttt{openai/math} released Families~388--391 comprising 55 cataloged manuscripts in \texttt{history.md}. While Families~388, 390, and~391 list 100\% of their manuscripts in \texttt{lean/docs/}, Family~389 (\emph{The arithmetic tensor curve}) catalogs 39 manuscripts (29 main Roman-numbered papers plus 10 lettered companion papers) but lists only 11 in \texttt{lean/docs/389.md} (28.21\%). Meanwhile, the top-level \texttt{README.md} still reports \texttt{\textasciitilde 42\%} formalized results, reflecting an earlier 2026-10-07 milestone (\texttt{300/719}).
+    \item \textbf{Statement-gap and custom interface packaging}: A theorem can type-check cleanly while proving a narrower statement than its cataloged title or quantifying existentially over custom local structures defined inside the challenge file rather than binding to pre-existing library APIs. In Family~389, 9 of 11 challenge files package their target statements using custom local structures (such as \texttt{Completions}, \texttt{Atlas}, \texttt{Closures}, \texttt{Beaker}, and \texttt{World}), and \texttt{lean/formalization.yaml} (\texttt{v0.4}) explicitly marks \texttt{review.status: unchecked} across 371 \texttt{main\_results}.
+    \item \textbf{Transitive trust-boundary and hygiene taint}: A single \texttt{axiom}, \texttt{admit}, \texttt{sorryAx}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, or \texttt{csimp} declaration in a leaf module silently weakens every downstream module importing it. Naive regular-expression grepping fails on Lean~4 syntax because English prose in docstrings and comments routinely contains words such as \texttt{admit} or \texttt{opaque}.
+    \item \textbf{Cross-manuscript retraction cascades}: On 2026-10-07, \texttt{openai/math} recorded in \texttt{history.md} that a sign error in \emph{Algebraicity of Weil classes on split abelian eightfolds} invalidated a stabilization-trace cancellation argument and withdrew 3 manuscripts (\emph{Algebraicity of Weil classes on split abelian eightfolds}, \emph{Algebraicity of Kuga-Satake Correspondences for K3 Surfaces}, and \emph{The rational Hodge conjecture for products of K3 surfaces}), triggering 14 companion revisions and 13 downstream citation updates~\cite{openaimath2026}.
+\end{enumerate}
+
+Existing challenge judges---most notably \texttt{leanprover/comparator}~\cite{comparator2025}---provide strong kernel-level guarantees that a submitted solution proves the exact declaration signature specified in a challenge file. However, \texttt{comparator} operates strictly on already-written individual challenge/solution pairs. Evaluating an entire multi-paper release therefore requires an orthogonal, deterministic, repository-level audit ledger. We build and evaluate \texttt{lean-gap-audit v1.0.0} to fill this exact layer without duplicating kernel verification.
+
+\section{Five-Metric Audit Model (Formal Definitions)}
+\label{sec:model}
+
+Let $R$ denote a read-only local Lean~4 repository with module set $M(R) = M_{\mathrm{proof}}(R) \sqcup M_{\mathrm{cfg}}(R)$, where $M_{\mathrm{cfg}}(R)$ isolates root barrel files and \texttt{lakefile.lean} so build configuration never inflates proof counts. Let $G_R = (M(R), E_R)$ be the directed static import graph where $(u, v) \in E_R$ indicates that module $u$ imports local module $v$. Given an optional user-supplied catalog manifest $\mathcal{M}$ and optional dynamic \texttt{\#print axioms} log $\mathcal{L}$, \texttt{lean-gap-audit} computes five deterministic metrics.
+
+\begin{definition}[Coverage Metric \texttt{coverage\_pct}]
+In \texttt{manifest} mode ($\mathcal{M} \neq \emptyset$), paper and page coverage are defined as
+\[
+\mathrm{Cov}_{\mathrm{paper}}(R,\mathcal{M}) = 100 \cdot \frac{|\mathcal{P}_{\mathrm{form}}|}{|\mathcal{P}_{\mathrm{cat}}|}, \qquad
+\mathrm{Cov}_{\mathrm{page}}(R,\mathcal{M}) = 100 \cdot \frac{\sum_{p \in \mathcal{P}_{\mathrm{form}}} \mathrm{pages}(p)}{\sum_{p \in \mathcal{P}_{\mathrm{cat}}} \mathrm{pages}(p)}.
+\]
+In \texttt{inferred\_repo} mode ($\mathcal{M} = \emptyset$), both ratios are \texttt{null}, and the ledger reports $(|M_{\mathrm{proof}}(R)|, |M_{\mathrm{cfg}}(R)|, |M(R)|)$ together with the total declaration count across $M_{\mathrm{proof}}(R)$.
+\end{definition}
+
+\begin{definition}[De-Subjectified Statement Gap \texttt{statement\_gap}]
+For each catalog item $i \in \mathcal{M}$, the auditor evaluates a deterministic 7-bit boolean vector $\mathbf{f}_i \in \{0,1\}^7$ over masked Lean~4 source using strict word-boundary patterns (\texttt{\textbackslash b...\textbackslash b}):
+\begin{itemize}[leftmargin=*,itemsep=0.5pt,topsep=2pt]
+    \item \texttt{has\_lean\_target}, \texttt{target\_file\_exists}, \texttt{target\_decl\_exists};
+    \item \texttt{narrowed\_numeric\_domain}, \texttt{extra\_side\_hypotheses};
+    \item \texttt{missing\_expected\_domain\_term}, \texttt{trivial\_conclusion\_true}.
+\end{itemize}
+From $\mathbf{f}_i$, it assigns a four-level discrete classification:
+\[
+\mathrm{Class}(i) \in \{\texttt{EXACT\_MATCH},\; \texttt{NARROWED\_PREMISE},\; \texttt{MISSING\_DECL},\; \texttt{UNFORMALIZED}\}.
+\]
+Any emitted numeric \texttt{summary\_score} is explicitly tagged \texttt{summary\_score\_is\_heuristic: true} and never treated as a semantic truth metric.
+\end{definition}
+
+\begin{definition}[Axiom Hygiene and Transitive Taint \texttt{axiom\_hygiene\_footprint}]
+Let $\Sigma_{14} = \Sigma_{\mathrm{inc}} \sqcup \Sigma_{\mathrm{ax}} \sqcup \Sigma_{\mathrm{tb}} \sqcup \Sigma_{\mathrm{num}}$ partition the 14 tracked static constructs:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item \texttt{incomplete\_proof} ($\Sigma_{\mathrm{inc}}$): \texttt{sorry}, \texttt{sorryAx}, \texttt{admit};
+    \item \texttt{custom\_axiom} ($\Sigma_{\mathrm{ax}}$): \texttt{axiom};
+    \item \texttt{trust\_boundary} ($\Sigma_{\mathrm{tb}}$): \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, \texttt{csimp}, \texttt{partial def}, \texttt{opaque}, \texttt{Lean.ofReduceBool}, \texttt{Lean.trustCompiler};
+    \item \texttt{numeric\_approximation} ($\Sigma_{\mathrm{num}}$): \texttt{Float}.
+\end{itemize}
+A module $m \in M(R)$ is directly tainted ($m \in T_{\mathrm{dir}}$) if its masked source contains any token in $\Sigma_{\mathrm{inc}} \cup \Sigma_{\mathrm{ax}} \cup \Sigma_{\mathrm{tb}}$. The transitively tainted set is $T_{\mathrm{trans}} = \{u \in M(R) \setminus T_{\mathrm{dir}} \mid \exists v \in T_{\mathrm{dir}},\; u \to_{G_R}^{+} v\}$. When $\mathcal{L}$ is provided via \texttt{--axioms-log}, any kernel axiom outside the standard trio \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\} is recorded in \texttt{non\_standard\_axioms}.
+\end{definition}
+
+\begin{definition}[Retraction Integrity \& Unbiased Non-Vacuity]
+\texttt{retraction\_dependency\_integrity} records references to retracted manuscript IDs ($\mathcal{R}_{\mathrm{hit}}$), dangling local imports ($E_{\mathrm{dang}}$), unresolved manifest references, and downstream modules transitively depending on retracted artifacts. \texttt{non\_vacuity\_evidence} avoids self-defined naming bias: when no explicit theorem-to-witness pairing table is declared in $\mathcal{M}$, it sets \texttt{status = "not\_declared"} and \texttt{ratio = null} (never penalizing external corpora with \texttt{0.0}), while reporting advisory counts across common witness patterns (\texttt{nc\_*}, \texttt{counterexample}, \texttt{not\_*}, \texttt{ne\_*}).
+\end{definition}
+
+\paragraph{Risk Lattice and CI Gate.}
+Every audit maps deterministically onto the totally ordered risk lattice $\texttt{LOW} < \texttt{MODERATE} < \texttt{HIGH} < \texttt{CRITICAL}$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item \texttt{CRITICAL}: any $\Sigma_{\mathrm{inc}}$ or $\Sigma_{\mathrm{ax}}$ hit, any $\mathcal{R}_{\mathrm{hit}}$, or any non-standard kernel axiom in $\mathcal{L}$;
+    \item \texttt{HIGH}: any $\Sigma_{\mathrm{tb}}$ hit, any dangling import $E_{\mathrm{dang}}$, or any \texttt{MISSING\_DECL};
+    \item \texttt{MODERATE}: any \texttt{NARROWED\_PREMISE}, any \texttt{Float} hit, or partial manifest coverage ($< 100\%$);
+    \item \texttt{LOW}: zero findings across all active checks.
+\end{itemize}
+Under \texttt{--strict}, the CI gate sets \texttt{ci\_gate.passed = true} (\texttt{exit\_code = 0}) if and only if \texttt{risk\_level = LOW}.
+
+\begin{proposition}[Monotonicity of Static Taint and Risk Escalation]
+Adding a local import edge $(u,v)$ to $G_R$ or adding a static finding from $\Sigma_{14}$ to any module $m \in M(R)$ cannot decrease $|T_{\mathrm{dir}} \cup T_{\mathrm{trans}}|$ or lower \texttt{risk\_level}.
+\end{proposition}
+\begin{proof}
+Reachability in $G_R$ is monotone under edge insertion: if $u \to_{G_R}^+ v$ holds before adding an edge, it holds afterward, so $T_{\mathrm{dir}} \cup T_{\mathrm{trans}}$ is non-decreasing. Because each tier in the risk lattice is defined by a disjunctive predicate over non-negative finding counts and $\texttt{LOW} < \texttt{MODERATE} < \texttt{HIGH} < \texttt{CRITICAL}$ takes the maximum triggered tier, incrementing any finding count cannot decrease \texttt{risk\_level}.
+\end{proof}
+
+\section{Architectural Position: Relation to \texttt{comparator}, \texttt{lean4checker}, and Scope-Gated Oracles}
+\label{sec:architecture}
+
+A recurring mistake in formal-methods tooling is conflating static corpus auditing with kernel soundness checking. Figure~\ref{fig:three_layer} and Table~\ref{tab:tool_comparison} position \texttt{lean-gap-audit} inside a clean three-layer complementary architecture.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.45cm,
+    box/.style={draw, rounded corners=4pt, thick, text width=0.90\linewidth, inner sep=6pt, align=left, font=\footnotesize},
+    arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, thick, color=black!70}
+]
+\node[box, fill=LayerOne, draw=BorderBlue] (L1) {
+    \textbf{Layer 1: Kernel Verification \& Challenge-Judge Layer} \hfill \textit{Per-declaration soundness}\\[2pt]
+    Tools: \texttt{lake env lean}, \texttt{lean4checker}~\cite{lean4checker2025}, \texttt{nanoda}~\cite{nanoda2024}, \texttt{lean4lean}~\cite{carneiro2024lean4lean}, \texttt{leanprover/comparator}~\cite{comparator2025}.\\
+    Mechanism: \texttt{comparator} isolates a \texttt{challenge} file (target signature with \texttt{sorry}) from a \texttt{solution} file, exports \texttt{.ndjson} via \texttt{lean4export}, and replays it in an independent kernel (\texttt{nanoda}/\texttt{lean4lean}) to certify type equivalence without metaprogramming cheats.
+};
+\node[box, fill=LayerTwo, draw=BorderGreen, below=of L1] (L2) {
+    \textbf{Layer 2: Repository-Level Audit Ledger Layer (\texttt{lean-gap-audit}, this work)} \hfill \textit{Corpus-wide accountability}\\[2pt]
+    Inputs: Read-only repository tree + optional catalog manifest $\mathcal{M}$ + optional \texttt{\#print axioms} log $\mathcal{L}$.\\
+    Outputs: Deterministic JSON Schema Draft~2020-12 ledger across coverage cliffs, discrete statement-gap flags, 14-construct hygiene with transitive import taint, retraction chains, and unbiased non-vacuity evidence.
+};
+\node[box, fill=LayerThree, draw=BorderAmber, below=of L2] (L3) {
+    \textbf{Layer 3: Independent Domain Scope-Gate Layer} \hfill \textit{Domain-specific rational certification}\\[2pt]
+    Example sibling tool: \texttt{ExactDiscreteCert v1.1.0} (MIT, DOI \texttt{10.5281/zenodo.25863096})~\cite{chou2026exactdiscretecert}.\\
+    Boundary: Enforces domain-specific finite exact-rational verification and fail-closed out-of-scope abstention. Physically isolated from \texttt{lean-gap-audit} with zero code coupling and zero domain-theory bindings.
+};
+\draw[arr] (L1.south) -- node[right, font=\scriptsize, xshift=2pt] {\texttt{\#print axioms} log $\mathcal{L}$ (optional dynamic hook)} (L2.north);
+\draw[arr, dashed] (L2.south) -- node[right, font=\scriptsize, xshift=2pt] {audited as read-only corpus (zero runtime coupling)} (L3.north);
+\end{tikzpicture}
+\caption{Three-layer complementary architecture separating kernel proof checking (Layer~1), corpus-level gap and retraction auditing (Layer~2), and domain-specific scope-gated certification (Layer~3).}
+\label{fig:three_layer}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Capability matrix comparing Lean~4 kernel verifiers, challenge judges, \texttt{lean-gap-audit}, and independent scope-gated oracles.}
+\label{tab:tool_comparison}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}l c c c c X@{}}
+\toprule
+\textbf{Tool / Layer} & \textbf{Kernel} & \textbf{Repo} & \textbf{Stmt} & \textbf{Retract} & \textbf{Primary Verification Scope} \\
+ & \textbf{Replay} & \textbf{Cov.} & \textbf{Gap} & \textbf{Chain} & \\
+\midrule
+\texttt{lean4checker}~\cite{lean4checker2025} & Yes & No & No & No & Replays compiled \texttt{.olean} environments in Lean kernel \\
+\texttt{nanoda}~\cite{nanoda2024} / \texttt{lean4lean}~\cite{carneiro2024lean4lean} & Yes & No & No & No & Independent Rust / Lean~4 kernel replay of exported terms \\
+\texttt{leanprover/comparator}~\cite{comparator2025} & Yes & No & No & No & \texttt{challenge}/\texttt{solution} split + \texttt{lean4export} \texttt{.ndjson} + independent kernel judge \\
+\texttt{lean-gap-audit} (this work) & No & Yes & Flags & Yes & Zero-dep repo ledger: coverage, gap flags, 14-token hygiene + taint, retractions \\
+\texttt{ExactDiscreteCert}~\cite{chou2026exactdiscretecert} & Lean~4 & No & Scope & No & Independent pure-math finite rational oracle (zero coupling to this tool) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Crucially, \texttt{ExactDiscreteCert v1.1.0}~\cite{chou2026exactdiscretecert} is a completely independent sibling repository with a disjoint problem statement (domain-specific finite exact-rational certification and scope gating). \texttt{lean-gap-audit} shares zero source files, zero domain axioms, and zero physical or conjecture-specific bindings with it; in Section~\ref{sec:eval}, \texttt{ExactDiscreteCert v1.1.0} serves solely as a clean external pure-mathematics corpus to test zero-false-positive behavior.
+
+\section{Zero-Dependency Implementation, Lexer Soundness, and Optional Kernel Log Hook}
+\label{sec:impl}
+
+To maximize long-term reproducibility and offline CI deployability, \texttt{lean-gap-audit v1.0.0} is implemented in pure Python~3.9+ using only the standard library (\texttt{dependencies = []}) and strict 7-bit ASCII encoding across all code, schemas, and tests.
+
+\paragraph{State-Machine Lexer Soundness (\texttt{lexer.py}).}
+A naive line-by-line regular-expression scan over Lean~4 files suffers from both false positives (English prose inside comments and docstrings) and false negatives (multi-line constructs or tokens embedded inside interpolated strings). The \texttt{mask\_lean\_source} scanner implements a single-pass deterministic state machine preserving exact line numbers and character offsets by replacing masked spans with spaces:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item \textbf{Single-line and nested block comments}: Strips \texttt{-- ...} to newline and tracks arbitrary nesting depth for \texttt{/- ... -/} and docstrings \texttt{/-- ... -/}, preventing early termination on nested comment blocks.
+    \item \textbf{Character and standard string literals}: Recognizes escaped character literals such as \texttt{'\textbackslash{}''} and \texttt{'"'} without misinterpreting the embedded double quote as opening a string literal, and masks standard \texttt{"..."} strings with backslash escapes.
+    \item \textbf{Raw string literals}: Parses Lean~4 raw strings \texttt{r\#"..."\#} with arbitrary matching \texttt{\#} delimiter counts $k \ge 0$, masking literal content while closing strictly on \texttt{"} followed by $k$ hashes.
+    \item \textbf{Interpolated strings}: Parses \texttt{s!"...\{expr\}..."} by masking the literal text segments while \emph{retaining} code inside balanced \texttt{\{expr\}} braces (respecting nested braces and inner strings), so an interpolated expression such as \texttt{s!"value=\{sorry\}"} is still caught as an \texttt{incomplete\_proof} finding.
+\end{itemize}
+
+\paragraph{Machine-Readable Contract and Dynamic Kernel Hook.}
+Every invocation emits JSON validated against a frozen JSON Schema Draft~2020-12~\cite{jsonschema2020} specification (\texttt{audit\_report\_v1.schema.json}, \texttt{additionalProperties: false}), exposed directly via \texttt{--schema}. Because static lexical scanning cannot inspect tactics or macros expanded at elaboration time, \texttt{lean-gap-audit} provides an optional \texttt{--axioms-log <path>} hook that ingests real \texttt{\#print axioms} compiler logs and flags any dependency outside \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}, closing the loop between static scanning and Layer~1 kernel truth.
+
+\section{Empirical Case Studies and Adversarial Negative Controls}
+\label{sec:eval}
+
+All quantitative values in Tables~\ref{tab:cross_corpus}--\ref{tab:openai_families} are generated deterministically by \texttt{reproduce\_tables.py} directly from the pinned \texttt{openai/math} JSON snapshot reports and live read-only runs of \texttt{lean-gap-audit v1.0.0} (whose unit test suite passes \texttt{38/38 OK} in \texttt{0.032\,s}).
+
+\TableCrossCorpus
+
+\subsection{Case A: Clean Pure-Mathematics Baseline (\texttt{ExactDiscreteCert v1.1.0})}
+Auditing \texttt{ExactDiscreteCert v1.1.0}~\cite{chou2026exactdiscretecert} in read-only \texttt{inferred\_repo} mode (Table~\ref{tab:cross_corpus}) separates its 17 proof modules from 2 root/configuration files (19 total \texttt{.lean} files), counts 113 theorems, reports \texttt{0} findings across all 14 hygiene categories, \texttt{0} direct or transitive tainted modules, and assigns \texttt{risk\_level = LOW} (\texttt{ci\_gate.passed = true}). Crucially, because no manifest is supplied, \texttt{non\_vacuity\_evidence.status} is \texttt{not\_declared} (\texttt{ratio = null}) while advisory pattern counts surface 24 \texttt{nc\_} witnesses and 1 \texttt{not\_} witness.
+
+\subsection{Case B: Real-World Stress Test on \texttt{openai/math} Snapshot (\texttt{a2bbc6fd})}
+We audited a read-only sparse checkout of \texttt{openai/math}~\cite{openaimath2026} pinned at commit \texttt{a2bbc6fd} (full 40-char SHA recorded in~\cite{openaimath2026}, captured 2027-01-01T11:57:40Z, \texttt{redistributes\_upstream\_content = false}), preserving the maintainers' official disclaimer verbatim (\emph{``raw research data''}).
+
+\TableHygieneBreakdown
+
+\paragraph{Scanner Fidelity and Lexer Soundness.}
+Scanning \texttt{lean/ComparatorChallenges/} (1,271 total files: 764 \texttt{.lean}, 505 \texttt{.json}, 1 \texttt{README.md}, 1 \texttt{NOTICE}) completed in \textbf{3.079\,s} with exit code \texttt{0}, auditing 2,707 theorems across 763 proof/interface files and 1 root file. As shown in Table~\ref{tab:hygiene_breakdown}, all 689 \texttt{sorry} hits correspond to intentional \texttt{comparator} target-signature placeholders across 505 challenge modules, and all other 13 hygiene constructs are \texttt{0}. An independent unstripped regex pass produced 6 false positives (5 occurrences of English \texttt{admit} in docstrings such as \texttt{CauchyHorizonBranching.lean:1741}, \texttt{DefocusingNLS.lean:267}, and \texttt{CohomologyStalkVanishing.lean:112}, plus 1 \texttt{opaque} comment in \texttt{Basic.lean} line~105); \texttt{mask\_lean\_source} eliminated all 6 with 0 false negatives. The 566 reported dangling imports reflect scanning \texttt{ComparatorChallenges/} in isolation without sibling \texttt{OAI/} and \texttt{HodgeConjecture/} directories.
+
+\TableOpenAIFamilies
+
+\paragraph{Families~388--391 Coverage Cliff and Metadata Drift.}
+Table~\ref{tab:openai_families} summarizes the 2026-12-31 release of Families~388--391. Across 55 cataloged manuscripts in \texttt{history.md}, 27 appear in \texttt{lean/docs/} (49.09\%), linked to 31 unique \texttt{.lean} challenge files. Family~389 (\emph{The arithmetic tensor curve}) exhibits a sharp coverage cliff: only 11 of 39 cataloged papers (\texttt{I..VIII, XI..XIII}; 28.21\%) appear in \texttt{lean/docs/389.md}, leaving 28 papers (including all 10 lettered companion papers) unlisted. Moreover, 9 of the 11 Family~389 challenge files quantify existentially over custom local structures (\texttt{Completions}, \texttt{Atlas}, \texttt{Closures}, \texttt{Beaker}, \texttt{World}), and explicit scope qualifiers restrict several signatures (e.g., weight~$-1$ in \texttt{BlochKato.lean}; cofinite good-model places in \texttt{HasseWeil.lean}). At the repository level, \texttt{README.md} still states \texttt{\textasciitilde 42\%} formalized results (matching the 2026-10-07 \texttt{300/719} milestone), \texttt{lean/formalization.yaml} (\texttt{v0.4}) lists 371 \texttt{main\_results} (349 with comparator configs, 22 without) under \texttt{review.status: unchecked}, and \texttt{history.md} documents the 2026-10-07 withdrawal of 3 Weil-class manuscripts plus 14 revisions and 13 citation updates.
+
+\subsection{Case C: Synthetic Manifest Regression and Adversarial Lexer Controls}
+In manifest + dynamic log mode on \texttt{fixtures/synthetic\_389\_repo} (Table~\ref{tab:cross_corpus}), \texttt{lean-gap-audit} exercises every risk tier simultaneously: \texttt{paper\_coverage\_pct = 28.21\%} (\texttt{11/39}), \texttt{page\_coverage\_pct = 20.67\%} (\texttt{3,953/19,125}), statement-gap counts (\texttt{EXACT\_MATCH=2}, \texttt{NARROWED\_PREMISE=1}, \texttt{MISSING\_DECL=1}, \texttt{UNFORMALIZED=1}), 6 static findings (\texttt{sorryAx}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, and 2 \texttt{Float}) propagating from \texttt{TaintedLeaf} to 2 transitive downstream modules, 1 retracted manuscript reference (\texttt{PAPER-RET-017}), 1 dangling import, and 3 non-standard axioms (\texttt{Lean.ofReduceBool}, \texttt{Synthetic389.synthetic\_postulate}, \texttt{sorryAx}) detected via \texttt{--axioms-log}. On \texttt{fixtures/adversarial\_lexer\_cases}, the lexer masks decoy tokens hidden in nested comments, \texttt{'"'}, and \texttt{r\#"..."\#} while catching all 6 real findings---including \texttt{sorry} inside \texttt{s!"value=\{sorry\}"}---and propagating taint from \texttt{DirtyHelper} to \texttt{Main}.
+
+\section{Threats to Validity and Honest Non-Goals}
+\label{sec:threats}
+
+We explicitly address five methodological threats anticipated in logic and formal-methods peer review:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Macro and metaprogramming bypass of static scanning}: Lean~4 macros or elaborators can synthesize \texttt{sorryAx} or custom axioms without writing those tokens in surface syntax. \emph{Mitigation}: \texttt{lean-gap-audit} never claims static scanning replaces kernel checking; users close this gap by pairing static audits with \texttt{--axioms-log} captured from \texttt{\#print axioms} and Layer~1 replay (\texttt{lean4checker}/\texttt{comparator}).
+    \item \textbf{Subjectivity in \texttt{statement\_gap} scoring}: Assigning arbitrary weights to premise narrowing would introduce evaluator bias. \emph{Mitigation}: The primary output is an unweighted discrete boolean vector \texttt{checklist\_flags} and a four-level label; any optional scalar \texttt{summary\_score} is permanently flagged \texttt{summary\_score\_is\_heuristic: true}.
+    \item \textbf{Naming-convention bias in \texttt{non\_vacuity\_evidence}}: External corpora rarely adopt a single prefix convention for counterexamples. \emph{Mitigation}: Absent an explicit manifest pairing table, \texttt{status} defaults to \texttt{not\_declared} with \texttt{ratio = null}, imposing zero penalty on external repositories.
+    \item \textbf{Neutrality toward upstream AI-math corpora}: Auditing \texttt{openai/math} could be misread as an informal mathematical refutation. \emph{Mitigation}: Our snapshot protocol (D2 in \texttt{SPEC.md}) pins commit \texttt{a2bbc6fd}, redistributes zero upstream files, preserves the upstream \emph{``raw research data''} disclaimer verbatim, and reports strictly verifiable structural counts without value judgments.
+    \item \textbf{Independence from sibling tools (no salami-slicing)}: \texttt{lean-gap-audit} is physically and conceptually decoupled from \texttt{ExactDiscreteCert}~\cite{chou2026exactdiscretecert}; it contains zero domain-specific theories, zero rational-certificate logic, and targets arbitrary Lean~4 repositories.
+\end{enumerate}
+
+\paragraph{Four Explicit Non-Goals.}
+\texttt{lean-gap-audit} deliberately does \emph{not} perform: (1) Lean~4 kernel replay or type-checking; (2) informal mathematical adjudication of prose proofs in PDFs; (3) black-box LLM API calls or probabilistic equivalence guessing; or (4) binding to any domain-specific mathematical conjecture or physical theory.
+
+\section{Conclusion and Artifact Availability}
+\label{sec:conclusion}
+
+As AI-assisted mathematical corpora scale into hundreds of manuscripts and thousands of formal declarations, kernel soundness for individual theorems is necessary but insufficient for corpus-level transparency. \texttt{lean-gap-audit v1.0.0} provides a fast, zero-dependency, schema-validated ledger that complements \texttt{leanprover/comparator} and independent Lean~4 kernels by making coverage cliffs, premise-narrowing flags, transitive hygiene taint, and retraction chains auditable in seconds.
+
+\paragraph{Artifact Availability and One-Command Reproduction.}
+The source code, JSON Schema Draft~2020-12 contract, 38-test regression suite, and pinned \texttt{openai/math} (\texttt{a2bbc6fd}) audit reports are released under the MIT License at \url{https://github.com/H3QM/lean-gap-audit} (tag \texttt{v1.0.0}, commit \texttt{effcb48}; archival DOI: \texttt{\ToolDOI}). All quantitative tables in this paper can be regenerated deterministically from \texttt{paper/} via:
+\begin{quote}\small
+\texttt{python3 reproduce\_tables.py --edc-repo <path-to-ExactDiscreteCert\_v1\_1\_0>}
+\end{quote}
+
+\begin{thebibliography}{9}
+\small\raggedright\setlength{\itemsep}{2pt}
+\bibitem{moura2021lean4} L.~de~Moura and S.~Ullrich, ``The Lean~4 Theorem Prover and Programming Language,'' in \textit{Proc.\ CADE-28}, LNCS 12699, pp.~625--635, Springer (2021).
+\bibitem{comparator2025} Lean FRO / Leanprover Community, ``\texttt{leanprover/comparator}: Tamper-Resistant Challenge-Solution Verification for Lean~4 via \texttt{lean4export},'' GitHub repository, \url{https://github.com/leanprover/comparator} (2025).
+\bibitem{lean4checker2025} Leanprover Community, ``\texttt{lean4checker}: Independent Environment Replay Utility for Lean~4 \texttt{.olean} Files,'' GitHub repository, \url{https://github.com/leanprover/lean4checker} (2025).
+\bibitem{carneiro2024lean4lean} M.~Carneiro, ``Lean4Lean: Towards a Verified Typechecker for Lean, in Lean,'' arXiv:2403.14064 (2024).
+\bibitem{nanoda2024} A.~D.~G.~(ammkrn), ``\texttt{nanoda\_lib}: An Independent Rust Typechecker for Exported Lean~4 Terms,'' GitHub repository, \url{https://github.com/ammkrn/nanoda_lib} (2024).
+\bibitem{openaimath2026} OpenAI, ``\texttt{openai/math}: Raw Research Data and Lean~4 Comparator Challenges,'' GitHub repository (Apache-2.0), pinned commit \texttt{a2bbc6fd79ca59f967fa6599169d1e688ca75185} (2026).
+\bibitem{chou2026exactdiscretecert} C.~Chou, ``ExactDiscreteCert v1.1.0: Standalone Pure-Mathematics Lean~4 and Exact-Rational Scope-Gated Certificate Oracle,'' \textit{Zenodo} (MIT License), DOI: \texttt{10.5281/zenodo.25863096} (2026).
+\bibitem{jsonschema2020} A.~Wright, H.~Andrews, B.~Hutton, and G.~Dennis, ``JSON Schema: A Media Type for Describing JSON Documents (Draft 2020-12),'' IETF Internet-Draft (2022).
+\end{thebibliography}
+
+\end{document}

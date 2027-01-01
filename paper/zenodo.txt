@@ -1,0 +1,43 @@
+Zenodo Preprint Upload Metadata - lean-gap-audit Tool Paper
+--------------------------------------------------------------------------------
+
+Resource Type: Publication / Preprint
+Title: Auditing the Coverage Cliff: A Zero-Dependency Ledger for Statement Gaps, Axiom Hygiene, and Retraction Integrity in Large-Scale AI-Generated Lean 4 Corpora
+Creators:
+  - Name: Chou, Cosmo
+  - Affiliation: H3QM Lab
+  - ORCID: 0009-0006-5048-1406
+  - Email: cosmo@h3qm.org
+Publication Date: 2027-01-01
+Version: 1.0.1
+Language: English (eng)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Keywords:
+  - Lean 4
+  - Formal Verification
+  - Statement Gap Auditing
+  - Axiom Hygiene
+  - Retraction Integrity
+  - JSON Schema Draft 2020-12
+  - AI-Assisted Mathematics
+  - lean-gap-audit
+
+Description:
+Tool paper introducing lean-gap-audit, a zero-dependency Python 3.9+ static and log-assisted auditing ledger for multi-paper Lean 4 repositories. Computes five deterministic metrics (formalization coverage, discrete statement-gap flags, 14-construct axiom hygiene with static import-graph taint propagation and optional #print axioms log cross-checking, retraction dependency integrity, and unbiased non-vacuity evidence) validated against JSON Schema Draft 2020-12. Evaluated on a pinned read-only snapshot of openai/math (a2bbc6fd, 764 .lean files, 2,707 theorems scanned in 3.079 s), ExactDiscreteCert v1.1.0 (113 theorems, 0 findings, LOW risk), and adversarial lexer fixtures.
+
+Related Works:
+  - Identifier: 10.5281/zenodo.25867698
+    Scheme: DOI
+    Relation: IsSupplementedBy (alternatively Cites)
+    Resource Type: Software
+    Title: lean-gap-audit (v1.0.1, MIT License, https://github.com/H3QM/lean-gap-audit)
+  - Identifier: 10.5281/zenodo.25863096
+    Scheme: DOI
+    Relation: Cites
+    Resource Type: Software
+    Title: ExactDiscreteCert v1.1.0 (independent pure-mathematics evaluation corpus; zero code coupling)
+
+Files to Upload:
+  - paper/lean_gap_audit_tool_paper.pdf
+  - paper/arxiv_submission_lean_gap_audit.tar.gz

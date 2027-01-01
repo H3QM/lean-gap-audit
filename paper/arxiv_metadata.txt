@@ -1,0 +1,24 @@
+arXiv Submission Metadata - lean-gap-audit Tool Paper
+--------------------------------------------------------------------------------
+
+1. SUBJECT CLASSIFICATION
+Primary Category: cs.LO (Logic in Computer Science)
+Cross-list Category: math.HO (History and Overview)
+
+2. BIBLIOGRAPHIC FIELDS
+Title: Auditing the Coverage Cliff: A Zero-Dependency Ledger for Statement Gaps, Axiom Hygiene, and Retraction Integrity in Large-Scale AI-Generated Lean 4 Corpora
+Authors: Cosmo Chou
+Affiliation: H3QM Lab
+Email: cosmo@h3qm.org
+ORCID: 0009-0006-5048-1406
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Comments: 7 pages, 1 TikZ figure, 4 tables. Companion MIT software lean-gap-audit v1.0.1: https://github.com/H3QM/lean-gap-audit | DOI: 10.5281/zenodo.25867698
+
+3. ABSTRACT (Plain Text, 0 Backslashes, 1404 Characters, Limit <= 1920)
+--------------------------------------------------------------------------------
+Large-scale AI-assisted mathematical releases now publish hundreds of informal manuscripts alongside partial Lean 4 formalizations. While kernel checkers and challenge judges such as leanprover/comparator verify individual declarations with high assurance, they do not expose repository-wide coverage cliffs, narrowed formal premises, transitive trust-boundary taint, or cross-manuscript retraction chains. We present lean-gap-audit (v1.0.0; archival software release v1.0.1), a zero-dependency Python 3.9+ auditing ledger emitting deterministic JSON Schema Draft 2020-12 reports across five objective metrics: formalization coverage, discrete statement-gap flags, 14-construct axiom hygiene with static import-graph taint propagation and optional #print axioms log cross-checking, retraction dependency integrity, and unbiased non-vacuity evidence (not_declared default). We evaluate the tool on three targets: a read-only snapshot of openai/math (a2bbc6fd, 764 .lean files, 2,707 theorems scanned in 3.079 s with 6 docstring/comment false positives eliminated and 0 false negatives, documenting the 11/39 coverage cliff in Family 389), the standalone pure-mathematics ledger ExactDiscreteCert v1.1.0 (113 theorems, 0 findings, LOW risk), and adversarial lexer fixtures. We explicitly scope four non-goals: no kernel replay, no informal prose adjudication, no LLM scoring, and no domain-theory bindings.
+
+4. SUBMISSION PACKAGE
+Archive: paper/arxiv_submission_lean_gap_audit.tar.gz
+Contents: lean_gap_audit_tool_paper.tex, generated_tables.tex
+Compiler: pdfLaTeX (2 passes, 7 pages, 0 errors, 0 undefined references/citations)

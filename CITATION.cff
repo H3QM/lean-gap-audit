@@ -4,6 +4,7 @@ type: software
 title: "lean-gap-audit: Read-Only Statement-Gap, Axiom Hygiene, and Retraction Integrity Auditing for Lean 4 Repositories"
 version: "1.0.1"
 date-released: "2027-01-01"
+doi: 10.5281/zenodo.25867698
 license: MIT
 authors:
   - family-names: "Chou"
