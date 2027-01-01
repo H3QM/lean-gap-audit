@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "openai_math_snapshot_a2bbc6fd",
+  "source_url": "https://github.com/openai/math",
+  "commit_sha": "a2bbc6fd79ca59f967fa6599169d1e688ca75185",
+  "captured_at_utc": "2027-01-01T11:57:40Z",
+  "audited_at_utc": "2027-01-01T11:59:37Z",
+  "upstream_license": "Apache-2.0",
+  "upstream_lean_toolchain": "leanprover/lean4:v4.34.1",
+  "reference_toolchain_exact_discrete_cert": "leanprover/lean4:v4.35.0-rc2",
+  "upstream_disclaimer": "In our view, these manuscripts are best understood as a form of raw research data, rather than polished academic papers.",
+  "sparse_checkout_paths": [
+    "README.md",
+    "history.md",
+    "CONTENTS.md",
+    "LICENSE",
+    "lean/README.md",
+    "lean/formalization.yaml",
+    "lean/lean-toolchain",
+    "lean/docs/",
+    "lean/ComparatorChallenges/"
+  ],
+  "sparse_checkout_counts": {
+    "comparator_challenges_total_files": 1271,
+    "comparator_challenges_lean_files": 764,
+    "comparator_challenges_json_files": 505,
+    "comparator_challenges_other_files": 2,
+    "lean_docs_markdown_files": 259
+  },
+  "redistributes_upstream_content": false,
+  "snapshot_read_only_verified": true
+}

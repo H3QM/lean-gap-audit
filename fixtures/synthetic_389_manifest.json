@@ -1,0 +1,58 @@
+{
+  "repo_label": "synthetic-389-corpus",
+  "repo_url": null,
+  "commit_sha": null,
+  "upstream_disclaimer": "synthetic regression fixture",
+  "cataloged_papers": 39,
+  "formalized_papers": 11,
+  "cataloged_pages": 19125,
+  "formalized_pages": 3953,
+  "retracted_ids": ["PAPER-RET-017"],
+  "items": [
+    {
+      "id": "SYN-001",
+      "paper_id": "PAPER-001",
+      "claim": "Additive identity holds for integers",
+      "lean_file": "Synthetic389/Core.lean",
+      "lean_decl": "Synthetic389.core_identity",
+      "witness_decl": "Synthetic389.nc_core_identity_counterexample",
+      "references": []
+    },
+    {
+      "id": "SYN-002",
+      "paper_id": "PAPER-002",
+      "claim": "General stability bound holds for all real parameters",
+      "lean_file": "Synthetic389/Narrowed.lean",
+      "lean_decl": "Synthetic389.narrowed_bound_thm",
+      "witness_decl": null,
+      "references": []
+    },
+    {
+      "id": "SYN-003",
+      "paper_id": "PAPER-RET-017",
+      "claim": "Auxiliary lemma from retracted manuscript",
+      "lean_file": "Synthetic389/TaintedLeaf.lean",
+      "lean_decl": "Synthetic389.tainted_lemma",
+      "witness_decl": null,
+      "references": ["PAPER-RET-017"]
+    },
+    {
+      "id": "SYN-004",
+      "paper_id": "PAPER-004",
+      "claim": "Missing formalization target",
+      "lean_file": "Synthetic389/NonExistent.lean",
+      "lean_decl": "Synthetic389.missing_thm",
+      "witness_decl": null,
+      "references": []
+    },
+    {
+      "id": "SYN-005",
+      "paper_id": "PAPER-005",
+      "claim": "Unformalized catalog theorem",
+      "lean_file": null,
+      "lean_decl": null,
+      "witness_decl": null,
+      "references": []
+    }
+  ]
+}

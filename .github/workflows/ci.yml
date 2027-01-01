@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify pure 7-bit ASCII across repository
+        run: |
+          python3 -c '
+          import pathlib, sys
+          bad = []
+          for p in sorted(pathlib.Path(".").rglob("*")):
+              if p.is_file() and ".git" not in p.parts:
+                  data = p.read_bytes()
+                  non_ascii = [(i, b) for i, b in enumerate(data) if b > 127]
+                  if non_ascii:
+                      bad.append((str(p), len(non_ascii)))
+          if bad:
+              print("Non-ASCII bytes found:", bad, file=sys.stderr)
+              sys.exit(1)
+          print("ASCII check passed.")
+          '
+
+      - name: Validate JSON Schema contract
+        run: |
+          python3 -c '
+          import json, pathlib
+          p = pathlib.Path("lean_gap_audit/schemas/audit_report_v1.schema.json")
+          schema = json.loads(p.read_text(encoding="ascii"))
+          assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+          assert schema["type"] == "object"
+          assert "metrics" in schema["properties"]
+          print("Schema JSON parse and structural check passed.")
+          '
+
+      - name: Run unit test suite (Phase 1+)
+        run: |
+          if [ -d tests ]; then
+            python3 -m unittest discover -s tests -p "test_*.py" -v
+          else
+            echo "Phase 0 skeleton: tests/ not yet populated."
+          fi
+
+      - name: Run CLI schema check and self-test (Phase 1+)
+        run: |
+          if [ -f lean_gap_audit/cli.py ]; then
+            python3 -m lean_gap_audit --schema > /dev/null
+            python3 -m lean_gap_audit --self-test
+          else
+            echo "Phase 0 skeleton: CLI not yet implemented."
+          fi

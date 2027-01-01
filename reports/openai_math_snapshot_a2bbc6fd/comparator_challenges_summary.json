@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "tool": "lean-gap-audit",
+  "tool_command": "python3 -m lean_gap_audit --repo .snapshot_cache/openai_math/lean/ComparatorChallenges --source-url https://github.com/openai/math --commit-sha a2bbc6fd79ca59f967fa6599169d1e688ca75185 --upstream-disclaimer \"In our view, these manuscripts are best understood as a form of raw research data, rather than polished academic papers.\" --json",
+  "source_url": "https://github.com/openai/math",
+  "commit_sha": "a2bbc6fd79ca59f967fa6599169d1e688ca75185",
+  "upstream_disclaimer": "In our view, these manuscripts are best understood as a form of raw research data, rather than polished academic papers.",
+  "redistributes_upstream_content": false,
+  "execution_metrics": {
+    "wall_clock_seconds": 3.079,
+    "cli_exit_code": 0,
+    "schema_draft_2020_12_validation": "PASS",
+    "unit_tests_status": "38/38 OK (0.032s)",
+    "bugs_found_in_lean_gap_audit": 0
+  },
+  "target_directory_profile": {
+    "directory": "lean/ComparatorChallenges",
+    "role": "challenge_signature_interface_files",
+    "interpretation_note": "ComparatorChallenges/*.lean files intentionally contain sorry as target theorem specifications to be matched against separate solution files via leanprover/comparator. The sorry count measures challenge-interface scan fidelity, not incomplete solution proofs.",
+    "total_files": 1271,
+    "lean_files": 764,
+    "proof_lean_files": 763,
+    "root_or_config_lean_files": 1,
+    "json_config_files": 505,
+    "other_files": 2,
+    "theorem_count": 2707
+  },
+  "static_counts": {
+    "sorry": 689,
+    "sorryAx": 0,
+    "admit": 0,
+    "axiom": 0,
+    "native_decide": 0,
+    "unsafe": 0,
+    "implemented_by": 0,
+    "extern": 0,
+    "csimp": 0,
+    "partial def": 0,
+    "opaque": 0,
+    "Lean.ofReduceBool": 0,
+    "Lean.trustCompiler": 0,
+    "Float": 0
+  },
+  "hygiene_summary": {
+    "total_static_findings": 689,
+    "direct_tainted_modules_count": 505,
+    "transitive_tainted_modules_count": 0,
+    "risk_level": "CRITICAL",
+    "ci_gate_passed": false,
+    "ci_gate_failed_checks": [
+      "incomplete_proof:sorry=689",
+      "retraction:dangling_imports=566"
+    ],
+    "dangling_imports_note": "566 dangling imports arise because the sparse read-only scan targeted the lean/ComparatorChallenges subdirectory alone without sibling OAI/ and HodgeConjecture/ solution directories (3 OAI.* imports and 563 HodgeConjectureCMAbelianVarieties/* cross-directory imports)."
+  },
+  "lexer_false_positive_audit": {
+    "independent_raw_regex_unstripped": {
+      "sorry": 689,
+      "admit": 5,
+      "opaque": 1
+    },
+    "independent_raw_regex_after_mask_lean_source": {
+      "sorry": 689,
+      "admit": 0,
+      "opaque": 0
+    },
+    "false_positives_prevented_by_lexer": 6,
+    "false_negatives_found": 0,
+    "spot_check_examples": [
+      {
+        "keyword": "admit",
+        "file": "CauchyHorizonBranching.lean",
+        "line": 1741,
+        "classification": "false_positive_prevented_in_comment_or_docstring"
+      },
+      {
+        "keyword": "admit",
+        "file": "DefocusingNLS.lean",
+        "line": 267,
+        "classification": "false_positive_prevented_in_comment_or_docstring"
+      },
+      {
+        "keyword": "admit",
+        "file": "CohomologyStalkVanishing.lean",
+        "line": 112,
+        "classification": "false_positive_prevented_in_comment_or_docstring"
+      },
+      {
+        "keyword": "opaque",
+        "file": "Basic.lean",
+        "line": 105,
+        "classification": "false_positive_prevented_in_comment_or_docstring"
+      }
+    ]
+  },
+  "non_vacuity_pattern_witness_counts": {
+    "nc_prefix": 0,
+    "counterexample": 36,
+    "not_prefix": 5,
+    "ne_prefix": 0
+  }
+}

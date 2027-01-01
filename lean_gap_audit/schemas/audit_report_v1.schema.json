@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lean-gap-audit:schema:audit-report:v1",
+  "title": "lean-gap-audit Report v1",
+  "description": "Formal JSON Schema Draft 2020-12 output contract for read-only Lean 4 repository audit reports.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool_version",
+    "source_snapshot",
+    "metrics",
+    "risk_level",
+    "ci_gate",
+    "non_goals"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "tool_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([+-][0-9A-Za-z.-]+)?$"
+    },
+    "source_snapshot": {
+      "$ref": "#/$defs/source_snapshot"
+    },
+    "metrics": {
+      "$ref": "#/$defs/metrics"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": ["LOW", "MODERATE", "HIGH", "CRITICAL"]
+    },
+    "ci_gate": {
+      "$ref": "#/$defs/ci_gate"
+    },
+    "non_goals": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "source_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo_label",
+        "repo_url",
+        "commit_sha",
+        "audited_at_utc",
+        "audit_mode",
+        "upstream_disclaimer",
+        "redistributes_upstream_content"
+      ],
+      "properties": {
+        "repo_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repo_url": {
+          "type": ["string", "null"]
+        },
+        "commit_sha": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-fA-F]{40}$"
+        },
+        "audited_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "audit_mode": {
+          "type": "string",
+          "enum": ["manifest", "inferred_repo"]
+        },
+        "manifest_path": {
+          "type": ["string", "null"]
+        },
+        "axioms_log_path": {
+          "type": ["string", "null"]
+        },
+        "upstream_disclaimer": {
+          "type": ["string", "null"]
+        },
+        "redistributes_upstream_content": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage_pct",
+        "statement_gap",
+        "axiom_hygiene_footprint",
+        "retraction_dependency_integrity",
+        "non_vacuity_evidence"
+      ],
+      "properties": {
+        "coverage_pct": {
+          "$ref": "#/$defs/coverage_pct"
+        },
+        "statement_gap": {
+          "$ref": "#/$defs/statement_gap"
+        },
+        "axiom_hygiene_footprint": {
+          "$ref": "#/$defs/axiom_hygiene_footprint"
+        },
+        "retraction_dependency_integrity": {
+          "$ref": "#/$defs/retraction_dependency_integrity"
+        },
+        "non_vacuity_evidence": {
+          "$ref": "#/$defs/non_vacuity_evidence"
+        }
+      }
+    },
+    "coverage_pct": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "proof_lean_files",
+        "root_or_config_lean_files",
+        "total_lean_files",
+        "theorem_count",
+        "paper_coverage_pct",
+        "page_coverage_pct"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["manifest", "inferred_repo"]
+        },
+        "proof_lean_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "root_or_config_lean_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_lean_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "theorem_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cataloged_papers": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "formalized_papers": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "paper_coverage_pct": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 100.0
+        },
+        "cataloged_pages": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "formalized_pages": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "page_coverage_pct": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 100.0
+        }
+      }
+    },
+    "statement_gap_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id",
+        "classification",
+        "checklist_flags"
+      ],
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_decl": {
+          "type": ["string", "null"]
+        },
+        "target_file": {
+          "type": ["string", "null"]
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "EXACT_MATCH",
+            "NARROWED_PREMISE",
+            "MISSING_DECL",
+            "UNFORMALIZED"
+          ]
+        },
+        "checklist_flags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "heuristic_summary_score": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "statement_gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "counts",
+        "items",
+        "summary_score_is_heuristic"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["evaluated", "not_declared"]
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "EXACT_MATCH",
+            "NARROWED_PREMISE",
+            "MISSING_DECL",
+            "UNFORMALIZED"
+          ],
+          "properties": {
+            "EXACT_MATCH": { "type": "integer", "minimum": 0 },
+            "NARROWED_PREMISE": { "type": "integer", "minimum": 0 },
+            "MISSING_DECL": { "type": "integer", "minimum": 0 },
+            "UNFORMALIZED": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statement_gap_item"
+          }
+        },
+        "summary_score": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "summary_score_is_heuristic": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "hygiene_finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "line",
+        "token",
+        "category"
+      ],
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "line": { "type": "integer", "minimum": 1 },
+        "token": {
+          "type": "string",
+          "enum": [
+            "sorry",
+            "sorryAx",
+            "admit",
+            "axiom",
+            "native_decide",
+            "unsafe",
+            "implemented_by",
+            "extern",
+            "csimp",
+            "partial def",
+            "opaque",
+            "Lean.ofReduceBool",
+            "Lean.trustCompiler",
+            "Float"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["incomplete_proof", "custom_axiom", "trust_boundary", "numeric_approximation"]
+        },
+        "excerpt": {
+          "type": "string"
+        }
+      }
+    },
+    "axiom_hygiene_footprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "static_counts",
+        "total_static_findings",
+        "direct_tainted_modules",
+        "transitive_tainted_modules",
+        "findings",
+        "dynamic_axioms_log"
+      ],
+      "properties": {
+        "static_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sorry",
+            "sorryAx",
+            "admit",
+            "axiom",
+            "native_decide",
+            "unsafe",
+            "implemented_by",
+            "extern",
+            "csimp",
+            "partial def",
+            "opaque",
+            "Lean.ofReduceBool",
+            "Lean.trustCompiler",
+            "Float"
+          ],
+          "properties": {
+            "sorry": { "type": "integer", "minimum": 0 },
+            "sorryAx": { "type": "integer", "minimum": 0 },
+            "admit": { "type": "integer", "minimum": 0 },
+            "axiom": { "type": "integer", "minimum": 0 },
+            "native_decide": { "type": "integer", "minimum": 0 },
+            "unsafe": { "type": "integer", "minimum": 0 },
+            "implemented_by": { "type": "integer", "minimum": 0 },
+            "extern": { "type": "integer", "minimum": 0 },
+            "csimp": { "type": "integer", "minimum": 0 },
+            "partial def": { "type": "integer", "minimum": 0 },
+            "opaque": { "type": "integer", "minimum": 0 },
+            "Lean.ofReduceBool": { "type": "integer", "minimum": 0 },
+            "Lean.trustCompiler": { "type": "integer", "minimum": 0 },
+            "Float": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "total_static_findings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "direct_tainted_modules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "transitive_tainted_modules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hygiene_finding"
+          }
+        },
+        "dynamic_axioms_log": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provided",
+            "declarations_checked",
+            "non_standard_axioms"
+          ],
+          "properties": {
+            "provided": { "type": "boolean" },
+            "declarations_checked": { "type": "integer", "minimum": 0 },
+            "non_standard_axioms": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "retraction_dependency_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "retracted_ids_referenced",
+        "dangling_imports",
+        "unresolved_references",
+        "tainted_downstream_modules"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["clean", "violations_found", "not_declared"]
+        },
+        "retracted_ids_referenced": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dangling_imports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "line", "missing_module"],
+            "properties": {
+              "file": { "type": "string", "minLength": 1 },
+              "line": { "type": "integer", "minimum": 1 },
+              "missing_module": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "unresolved_references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "reference"],
+            "properties": {
+              "source": { "type": "string", "minLength": 1 },
+              "reference": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "tainted_downstream_modules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "non_vacuity_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "manifest_pairs_declared",
+        "manifest_pairs_verified",
+        "ratio",
+        "pattern_witness_counts"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["declared", "not_declared"]
+        },
+        "manifest_pairs_declared": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manifest_pairs_verified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ratio": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "pattern_witness_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nc_prefix",
+            "counterexample",
+            "not_prefix",
+            "ne_prefix"
+          ],
+          "properties": {
+            "nc_prefix": { "type": "integer", "minimum": 0 },
+            "counterexample": { "type": "integer", "minimum": 0 },
+            "not_prefix": { "type": "integer", "minimum": 0 },
+            "ne_prefix": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "ci_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "passed",
+        "exit_code",
+        "failed_checks"
+      ],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "exit_code": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_checks": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

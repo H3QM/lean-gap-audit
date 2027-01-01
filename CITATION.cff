@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or specification, please cite it using the metadata below."
+type: software
+title: "lean-gap-audit: Read-Only Statement-Gap, Axiom Hygiene, and Retraction Integrity Auditing for Lean 4 Repositories"
+version: "1.0.0"
+license: MIT
+authors:
+  - family-names: "Chou"
+    given-names: "Cosmo"
+    orcid: "https://orcid.org/0009-0006-5048-1406"
+repository-code: "https://github.com/H3QM/lean-gap-audit"
+# doi: "<RESERVED: fill in minted Zenodo DOI after v1.0.0 GitHub Release>"
+keywords:
+  - "Lean 4"
+  - "formal verification"
+  - "audit"
+  - "statement gap"
+  - "axiom hygiene"
+  - "retraction integrity"

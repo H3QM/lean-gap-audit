@@ -1,0 +1,337 @@
+{
+  "schema_version": "1.0.0",
+  "source_url": "https://github.com/openai/math",
+  "commit_sha": "a2bbc6fd79ca59f967fa6599169d1e688ca75185",
+  "captured_at_utc": "2027-01-01T11:57:40Z",
+  "upstream_disclaimer": "In our view, these manuscripts are best understood as a form of raw research data, rather than polished academic papers.",
+  "redistributes_upstream_content": false,
+  "repository_level_facts": {
+    "readme_and_contents_header_manuscripts": 821,
+    "readme_and_contents_header_families": 386,
+    "contents_actual_manuscript_rows": 821,
+    "contents_actual_family_headings": 386,
+    "contents_max_family_id": 391,
+    "contents_unused_or_removed_family_ids": [45, 61, 70, 123, 163],
+    "readme_formalized_ratio_note": "README.md states '~42% top-line results formalized', matching the 2026-10-07 history.md figure (300 / 719 = ~42%) prior to the Nov-Dec 2026 additions.",
+    "lean_docs_markdown_count": 259,
+    "lean_toolchain": "leanprover/lean4:v4.34.1",
+    "formalization_yaml": {
+      "version": "v0.4",
+      "status_scope": "Partial progress.",
+      "review_status": "unchecked",
+      "automation_methods": ["agent"],
+      "sources_count": 240,
+      "related_formalizations_count": 42,
+      "main_results_total": 371,
+      "main_results_with_comparator_config": 349,
+      "main_results_unique_comparator_configs": 278,
+      "main_results_without_comparator_config": 22
+    }
+  },
+  "retraction_event_2026_10_07": {
+    "date": "2026-10-07",
+    "source_file": "history.md",
+    "root_cause_summary": "A sign error in 'Algebraicity of Weil classes on split abelian eightfolds' invalidated a stabilization-trace cancellation argument and the construction used by two dependent papers.",
+    "withdrawn_manuscripts_count": 3,
+    "withdrawn_manuscripts": [
+      "Algebraicity of Weil classes on split abelian eightfolds",
+      "Algebraicity of Kuga-Satake Correspondences for K3 Surfaces",
+      "The rational Hodge conjecture for products of K3 surfaces"
+    ],
+    "companion_fixes_count": 14,
+    "downstream_citation_updates_count": 13
+  },
+  "families_388_391_release_date": "2026-12-31",
+  "families_388_391_totals": {
+    "cataloged_papers_in_history": 55,
+    "papers_listed_in_lean_docs": 27,
+    "paper_listing_ratio_pct": 49.09,
+    "comparator_table_links": 39,
+    "unique_comparator_lean_files": 31,
+    "unique_files_with_sibling_json": 31,
+    "unique_files_listed_in_formalization_yaml": 31
+  },
+  "families": [
+    {
+      "family_id": 388,
+      "title": "Robust blowup in unforced 3D Navier-Stokes",
+      "history_papers_count": 5,
+      "lean_doc_file": "lean/docs/388.md",
+      "lean_doc_papers_count": 5,
+      "paper_coverage_pct": 100.0,
+      "comparator_table_links": 12,
+      "unique_lean_files": 7,
+      "challenges": [
+        {
+          "file": "NavierStokes.lean",
+          "lines": 264,
+          "declarations": [
+            {"name": "not_navier_stokes_existence_and_smoothness_R3", "line_range": "237-239", "scope_note": "unforced smooth rapidly decreasing divergence-free data on R^3, positive viscosity"},
+            {"name": "not_navier_stokes_existence_and_smoothness_periodic", "line_range": "243-245", "scope_note": "unforced smooth periodic data on R^3/Z^3"},
+            {"name": "navier_stokes_breakdown_R3", "line_range": "249-252", "scope_note": "admissible forcing breakdown on R^3"},
+            {"name": "navier_stokes_breakdown_periodic", "line_range": "256-259", "scope_note": "admissible forcing breakdown on R^3/Z^3"}
+          ]
+        },
+        {
+          "file": "NavierStokesStableBlowup.lean",
+          "lines": 253,
+          "declarations": [
+            {"name": "stable_first_singularities", "line_range": "232-248", "scope_note": "open balls in H^3, L^inf, L^3 around smooth compactly supported velocity"}
+          ]
+        },
+        {
+          "file": "NavierStokesPrescribedBlowup.lean",
+          "lines": 271,
+          "declarations": [
+            {"name": "prescribe_first_singularities_holder", "line_range": "226-247", "scope_note": "compact set of positive viscosities, uniform approximation"},
+            {"name": "alternate_on_ray", "line_range": "254-266", "scope_note": "unit viscosity, finitely many positive amplitudes on one ray"}
+          ]
+        },
+        {
+          "file": "NavierStokesVorticityPreparation.lean",
+          "lines": 187,
+          "declarations": [
+            {"name": "prepare_vorticity", "line_range": "173-183", "scope_note": "retraced flow, compact interval of positive viscosities"}
+          ]
+        },
+        {
+          "file": "EulerLocalFlows.lean",
+          "lines": 113,
+          "declarations": [
+            {"name": "prescribed_local_flows", "line_range": "91-108", "scope_note": "forced Euler flow, finitely many disjoint balls, forcing supported outside"}
+          ]
+        },
+        {
+          "file": "EulerHarmonicJets.lean",
+          "lines": 167,
+          "declarations": [
+            {"name": "emit_harmonic_jets", "line_range": "154-162", "scope_note": "single moving vortex layer approximating time-dependent harmonic gradient jets"}
+          ]
+        },
+        {
+          "file": "NavierStokesViscosityPreparation.lean",
+          "lines": 232,
+          "declarations": [
+            {"name": "prepare_at_common_time", "line_range": "200-215", "scope_note": "k >= 3, compact set of reciprocal viscosities, short common time"},
+            {"name": "small_data_cannot_prepare", "line_range": "220-227", "scope_note": "exponent two small-data global evolution and obstruction"}
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": 389,
+      "title": "The arithmetic tensor curve",
+      "history_papers_count": 39,
+      "history_papers_breakdown": {
+        "main_roman_papers": 29,
+        "lettered_companion_papers": 10,
+        "lettered_ids": ["VII.A", "VII.B", "X.A", "XV.A", "XV.B", "XVI.A", "XVI.B", "XVI.C", "XVI.D", "XXVI.A"]
+      },
+      "lean_doc_file": "lean/docs/389.md",
+      "lean_doc_papers_count": 11,
+      "lean_doc_paper_ids": ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "XI", "XII", "XIII"],
+      "unlisted_papers_in_lean_doc_count": 28,
+      "paper_coverage_pct": 28.21,
+      "comparator_table_links": 11,
+      "unique_lean_files": 11,
+      "formalization_yaml_additional_unlinked_entries_note": "formalization.yaml also lists 5 OAI.NumberTheory.Langlands.* entries without comparator_config (FundamentalCurve.CommonCover, Tower.CountingZeros, Tower.SpectralPackage, BlochKato.OrdersOfVanishing x2).",
+      "challenges": [
+        {
+          "file": "HeckeRiemannHypothesis.lean",
+          "lines": 41,
+          "declarations": [
+            {"name": "heckeRiemannHypothesis", "line_range": "24-38", "scope_note": "unitary Hecke characters over number fields; zeros in open critical strip on Re(s)=1/2"}
+          ]
+        },
+        {
+          "file": "UnramifiedFontaineMazur.lean",
+          "lines": 26,
+          "declarations": [
+            {"name": "finiteImageOfUnramifiedAtP", "line_range": "14-23", "scope_note": "continuous p-adic Galois rep unramified above p and outside finitely many places"}
+          ]
+        },
+        {
+          "file": "GeneralizedRamanujan.lean",
+          "lines": 325,
+          "declarations": [
+            {"name": "generalizedRamanujan", "line_range": "314-322", "scope_note": "unitary cuspidal reps of GL_n over number fields; existential Completions/Atlas interface; unramified Satake parameters"}
+          ]
+        },
+        {
+          "file": "GrandRiemannHypothesis.lean",
+          "lines": 328,
+          "declarations": [
+            {"name": "grandRiemannHypothesis", "line_range": "317-325", "scope_note": "standard and Rankin-Selberg Euler products away from finitely many places; zeros with positive real part; existential Completions/Atlas interface"}
+          ]
+        },
+        {
+          "file": "StrongArtin.lean",
+          "lines": 342,
+          "declarations": [
+            {"name": "strongArtin", "line_range": "329-339", "scope_note": "irreducible complex Artin reps; existential Regular Atlas interface"}
+          ]
+        },
+        {
+          "file": "LanglandsFunctoriality.lean",
+          "lines": 327,
+          "declarations": [
+            {"name": "langlandsFunctoriality", "line_range": "312-324", "scope_note": "functorial transfer for products of GL_n; matching Satake parameters at unramified places; existential Regular Atlas"}
+          ]
+        },
+        {
+          "file": "GlobalLanglandsGroup.lean",
+          "lines": 391,
+          "declarations": [
+            {"name": "globalLanglandsGroup", "line_range": "381-388", "scope_note": "existential topological group K and Regular Atlas correspondence with unitary cuspidal reps"}
+          ]
+        },
+        {
+          "file": "WeightMonodromy.lean",
+          "lines": 573,
+          "declarations": [
+            {"name": "weightMonodromy", "line_range": "560-570", "scope_note": "pure geometric p-adic Galois reps at finite places; existential Closures/Beaker/World SoundAt interface"}
+          ]
+        },
+        {
+          "file": "GaloisReciprocity.lean",
+          "lines": 1180,
+          "declarations": [
+            {"name": "galoisReciprocity", "line_range": "1168-1175", "scope_note": "irreducible geometric p-adic Galois reps to L-algebraic cuspidal reps; existential Closures/Beaker/World interface"}
+          ]
+        },
+        {
+          "file": "HasseWeil.lean",
+          "lines": 404,
+          "declarations": [
+            {"name": "hasseWeil", "line_range": "391-401", "scope_note": "smooth proper variety of pure dimension over number field; cofinite good-model places; meromorphic continuation and RH"}
+          ]
+        },
+        {
+          "file": "BlochKato.lean",
+          "lines": 661,
+          "declarations": [
+            {"name": "blochKato", "line_range": "649-658", "scope_note": "geometric Galois representation restricted to weight -1; existential Closures/Beaker/Crystalline/World interface"}
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": 390,
+      "title": "Failure of weak and strong cosmic censorship in vacuum",
+      "history_papers_count": 6,
+      "lean_doc_file": "lean/docs/390.md",
+      "lean_doc_papers_count": 6,
+      "paper_coverage_pct": 100.0,
+      "comparator_table_links": 8,
+      "unique_lean_files": 7,
+      "challenges": [
+        {
+          "file": "CosmicCensorship.lean",
+          "lines": 737,
+          "declarations": [
+            {"name": "cosmicCensorship", "line_range": "730-734", "scope_note": "open set of smooth asymptotically flat 4D vacuum data; joint weak/strong failure"}
+          ]
+        },
+        {
+          "file": "CauchyHorizonBranching.lean",
+          "lines": 1765,
+          "declarations": [
+            {"name": "fullyVisibleBranching", "line_range": "1723-1728", "scope_note": "equal-power pulses; regular future Cauchy horizon extension"},
+            {"name": "branchingThroughCreases", "line_range": "1753-1762", "scope_note": "smooth extension through creased Cauchy horizon with open black region"}
+          ]
+        },
+        {
+          "file": "AntiDeSitterCosmicCensorship.lean",
+          "lines": 814,
+          "declarations": [
+            {"name": "nonResidual", "line_range": "807-807", "scope_note": "nonempty open set near empty AdS data admitting smooth future crossing"}
+          ]
+        },
+        {
+          "file": "VacuumWaveFocusing.lean",
+          "lines": 738,
+          "declarations": [
+            {"name": "vacuumWaveFocusing", "line_range": "731-735", "scope_note": "focusing of light by vacuum waves through caustics"}
+          ]
+        },
+        {
+          "file": "StableNakedSingularities.lean",
+          "lines": 1488,
+          "declarations": [
+            {"name": "stableNakedSingularities", "line_range": "1478-1483", "scope_note": "stable visible singularities for asymptotically flat vacuum data"}
+          ]
+        },
+        {
+          "file": "MultipleVacuumSingularities.lean",
+          "lines": 1180,
+          "declarations": [
+            {"name": "multipleVacuumSingularities", "line_range": "1169-1175", "scope_note": "closed Cauchy surfaces, arbitrarily many causally unrelated collapse regions"}
+          ]
+        },
+        {
+          "file": "BlackHoleFormation.lean",
+          "lines": 1246,
+          "declarations": [
+            {"name": "twoThresholds", "line_range": "1232-1243", "scope_note": "incoming pulse family with distinct black hole formation vs concealment thresholds"}
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": 391,
+      "title": "Newtonian explosions, computation and the semiclassical limit",
+      "history_papers_count": 5,
+      "lean_doc_file": "lean/docs/391.md",
+      "lean_doc_papers_count": 5,
+      "paper_coverage_pct": 100.0,
+      "comparator_table_links": 8,
+      "unique_lean_files": 6,
+      "challenges": [
+        {
+          "file": "NewtonianEscapeThreshold.lean",
+          "lines": 53,
+          "declarations": [
+            {"name": "almostEverywhereComplete", "line_range": "39-41", "scope_note": "positive masses in 2D/3D, 2 to 5 bodies, almost-everywhere global existence"},
+            {"name": "positiveVolumeEscape", "line_range": "46-50", "scope_note": "6 or more bodies, positive phase volume finite-time escape"}
+          ]
+        },
+        {
+          "file": "SuperhyperbolicEscapeThreshold.lean",
+          "lines": 56,
+          "declarations": [
+            {"name": "almostEverywhereAsymptoticVelocity", "line_range": "40-44", "scope_note": "2 to 4 bodies, almost-everywhere asymptotic velocity"},
+            {"name": "positiveVolumeSuperhyperbolic", "line_range": "49-53", "scope_note": "5 or more bodies, positive phase volume superhyperbolic escape"}
+          ]
+        },
+        {
+          "file": "ThreeBodySymplecticApproximation.lean",
+          "lines": 573,
+          "declarations": [
+            {"name": "symplecticApproximation", "line_range": "562-570", "scope_note": "fixed negative energy, small positive angular momentum, C^k approximation on finitely many disjoint balls"}
+          ]
+        },
+        {
+          "file": "NewtonianHaltingProbability.lean",
+          "lines": 76,
+          "declarations": [
+            {"name": "gaussianHaltingProbability", "line_range": "61-73", "scope_note": "n >= 6 equal masses 1/n, standard Gaussian initial data, prefix-free universal machine"}
+          ]
+        },
+        {
+          "file": "NewtonianSemiclassicalEscape.lean",
+          "lines": 115,
+          "declarations": [
+            {"name": "semiclassicalEscape", "line_range": "96-112", "scope_note": "almost-everywhere positive phase-space density; non-commuting hbar->0 vs radius->inf limits at n >= 6"}
+          ]
+        },
+        {
+          "file": "NewtonianEntanglement.lean",
+          "lines": 128,
+          "declarations": [
+            {"name": "sixBodyEntanglement", "line_range": "105-125", "scope_note": "6 equal masses in 3D, pure product states with Gaussian classical limit, divergent entanglement entropy"}
+          ]
+        }
+      ]
+    }
+  ]
+}

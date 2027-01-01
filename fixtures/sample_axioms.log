@@ -1,0 +1,5 @@
+'CleanCert.add_zero_right' does not depend on any axioms
+'CleanCert.derived_add_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Synthetic389.tainted_lemma' depends on axioms: [propext, sorryAx]
+'Synthetic389.native_check' depends on axioms: [Lean.ofReduceBool, propext]
+'Synthetic389.uses_custom' depends on axioms: [Synthetic389.synthetic_postulate, propext]
